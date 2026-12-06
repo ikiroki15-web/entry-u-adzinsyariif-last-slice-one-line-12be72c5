@@ -20,7 +20,7 @@
  *     period metaphor is a new twist on being left behind.
  */
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The entry. 130 characters, one line, no trailing newline in the file.
@@ -56,6 +56,15 @@ function main(): void {
   mkdirSync(outDir, { recursive: true });
   const outPath: string = join(outDir, "entry.txt");
   writeFileSync(outPath, LINE, "utf8");
+
+  // Read back what was written and fail loudly if the file on disk is
+  // not exactly the validated line — a bad write must never ship silently.
+  const written: string = readFileSync(outPath, "utf8");
+  if (written !== LINE) {
+    throw new Error(
+      `entry.txt mismatch: wrote ${LINE.length} characters, read back ${written.length}`,
+    );
+  }
   console.log(`wrote ${LINE.length} characters to ${outPath}`);
 }
 
